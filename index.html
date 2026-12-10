@@ -1,20 +1,150 @@
-<form action="https://formsubmit.co/sale@aeroedgeglobal.com" method="POST">
-<input type="hidden" name="source" value="cloud">
-<input type="hidden" name="_subject" value="CLOUD-RFQ — New parts inquiry">
-<input type="hidden" name="_template" value="plain">
-<input type="hidden" name="_captcha" value="false">
-<input type="hidden" name="_autoresponse" value="Thanks — we received your parts inquiry. We check our own stock and supplier network and send your comparison sheet within 48 hours. You pay only for part numbers we actually find. — AeroEdge">
-<input type="hidden" name="_next" value="https://en.aeroedgeglobal.com/44.html">
-<input type="hidden" name="_honey" value="">
-<p style="font-size:14px;font-weight:600;margin:0 0 4px">Email for results</p>
-<input name="email" type="text" inputmode="email" required placeholder="you@company.com" style="width:100%;padding:10px;border:1px solid #d9d9d9;margin-bottom:12px;font-size:15px">
-<p style="font-size:14px;font-weight:600;margin:0 0 4px">Part numbers, one per line</p>
-<textarea name="parts" rows="5" required placeholder="3123-23&#10;2117664-3&#10;S6105-30112" style="width:100%;padding:10px;border:1px solid #d9d9d9;margin-bottom:12px;font-family:monospace;font-size:15px"></textarea> <p style="font-size:14px;font-weight:600;margin:0 0 4px">Condition — tick all that apply</p> <div style="font-size:15px;margin-bottom:12px;line-height:2"> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="NE"> NE</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="NS"> NS</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="FN"> FN</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="OH"> OH</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="RP"> RP</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="SV"> SV</label> <label style="margin-right:14px"><input type="checkbox" name="Condition" value="AR"> AR</label> </div>
-<p style="font-size:13px;color:#666;margin:-6px 0 12px">Quantity and certificate can be added after submission.</p>
-<p style="font-size:14px;font-weight:600;margin:0 0 4px">Urgency</p>
-<select name="urgency" style="width:100%;max-width:240px;padding:10px;border:1px solid #d9d9d9;margin-bottom:12px;font-size:15px"><option value="routine" selected>Routine</option><option value="high">High — needed soon</option><option value="AOG">AOG — aircraft on ground</option></select>
-<p style="font-size:14px;font-weight:600;margin:0 0 4px">Anything else (optional)</p>
-<textarea name="comments" rows="2" placeholder="Quantities, conditions, certificates…" style="width:100%;padding:10px;border:1px solid #d9d9d9;margin-bottom:16px;font-size:15px"></textarea>
-<button type="submit" style="background:#005dbd;color:#ffffff;border:0;padding:13px 30px;font-size:16px;font-weight:700;cursor:pointer">Check availability</button>
-<p style="font-size:13px;color:#666666;margin:12px 0 0">Results within 48 hours · No result, no charge · First 5 free after LinkedIn-share activation · Quotes from up to 5 suppliers on the free sheet; the full network on paid results.</p>
-</form>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parts Inquiry · AeroEdge</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background:#f5f7f9; margin:0; padding:24px 12px; }
+  .card { max-width:640px; margin:0 auto; background:#ffffff; padding:28px 26px 24px; border:1px solid #e3e8ec; border-radius:8px; }
+  h1 { font-size:20px; margin:0 0 6px; color:#0a3d62; }
+  .sub { font-size:14px; color:#555; margin:0 0 18px; }
+  label { display:block; font-size:14px; font-weight:600; margin:0 0 4px; }
+  input[type=text], input[type=email], textarea, select {
+    width:100%; padding:10px; border:1px solid #d9d9d9; margin-bottom:12px;
+    font-size:15px; box-sizing:border-box;
+  }
+  textarea.mono { font-family:Consolas, monospace; }
+  .cond { font-size:15px; margin-bottom:12px; line-height:2; }
+  .cond label { display:inline; font-weight:400; margin-right:14px; }
+  .btnrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { background:#005dbd; color:#ffffff; border:0; padding:13px 30px;
+         font-size:16px; font-weight:700; cursor:pointer; border-radius:4px; }
+  .btn2 { background:#ffffff; color:#005dbd; border:1px solid #005dbd; padding:12px 20px;
+          font-size:14px; font-weight:600; cursor:pointer; border-radius:4px; }
+  .msg { font-size:15px; margin:14px 0 0; font-weight:600; display:none; }
+  .fine { font-size:13px; color:#666; margin:12px 0 0; }
+  .direct { font-size:14px; color:#333; margin:16px 0 0; border-top:1px dashed #d9d9d9; padding-top:12px; }
+  a { color:#005dbd; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Parts sourcing request</h1>
+  <p class="sub">Fill in your part numbers and press the button — your email app opens with
+  everything already addressed to us. Just press <strong>send</strong>. Results within 48 hours · No result, no charge.</p>
+
+  <noscript><p style="color:#c0392b;font-size:14px">This form needs JavaScript. Please email us directly:
+  <a href="mailto:SALE@AEROEDGEGLOBAL.COM?subject=Parts%20sourcing%20request">SALE@AEROEDGEGLOBAL.COM</a></p></noscript>
+
+  <form id="rfq-form">
+    <label for="f-email">Email for results</label>
+    <input id="f-email" name="email" type="email" required placeholder="you@company.com" autocomplete="email">
+
+    <label for="f-parts">Part numbers, one per line</label>
+    <textarea id="f-parts" name="parts" rows="5" required class="mono" placeholder="3123-23&#10;2117664-3&#10;S6105-30112"></textarea>
+
+    <label>Condition — tick all that apply</label>
+    <div class="cond">
+      <label><input type="checkbox" name="cond" value="NE"> NE</label><label><input type="checkbox" name="cond" value="NS"> NS</label><label><input type="checkbox" name="cond" value="FN"> FN</label><label><input type="checkbox" name="cond" value="OH"> OH</label><label><input type="checkbox" name="cond" value="RP"> RP</label><label><input type="checkbox" name="cond" value="SV"> SV</label><label><input type="checkbox" name="cond" value="AR"> AR</label>
+    </div>
+    <p class="fine" style="margin:-6px 0 12px">Quantity and certificate can be added after submission.</p>
+
+    <label for="f-urgency">Urgency</label>
+    <select id="f-urgency" name="urgency">
+      <option value="routine" selected>Routine</option>
+      <option value="high">High — needed soon</option>
+      <option value="AOG">AOG — aircraft on ground</option>
+    </select>
+
+    <label for="f-comments">Anything else (optional)</label>
+    <textarea id="f-comments" name="comments" rows="2" placeholder="Quantities, conditions, certificates…"></textarea>
+
+    <div class="btnrow">
+      <button type="submit" class="btn">Check availability</button>
+      <button type="button" id="copy-btn" class="btn2">Copy details instead</button>
+    </div>
+    <p id="rfqMsg" class="msg"></p>
+    <p class="fine">First 5 free after LinkedIn-share activation · Quotes from up to 5 suppliers on the free sheet;
+    the full network on paid results.</p>
+
+    <p class="direct">Prefer writing directly?
+    <a id="mailto-direct" href="mailto:SALE@AEROEDGEGLOBAL.COM?subject=Parts%20sourcing%20request">SALE@AEROEDGEGLOBAL.COM</a></p>
+  </form>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('rfq-form');
+  var msg = document.getElementById('rfqMsg');
+  var SALES = 'SALE@AEROEDGEGLOBAL.COM';
+
+  function composeBody() {
+    var email = document.getElementById('f-email').value.trim();
+    var parts = document.getElementById('f-parts').value.split(/\n+/)
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+    var cond = [].slice.call(form.querySelectorAll('input[name=cond]:checked'))
+      .map(function (b) { return b.value; }).join('/');
+    var urg = document.getElementById('f-urgency').value;
+    var comments = document.getElementById('f-comments').value.replace(/\s*\n+\s*/g, '; ').trim();
+    var lines = ['AEROEDGE-RFQ v1', 'email: ' + email, 'parts:'];
+    parts.forEach(function (p) { lines.push(p); });
+    if (cond) lines.push('condition: ' + cond);
+    lines.push('urgency: ' + (urg || 'routine'));
+    if (comments) lines.push('comments: ' + comments);
+    return { email: email, parts: parts, text: lines.join('\r\n') };
+  }
+
+  function validate(c) {
+    if (!c.email || c.parts.length === 0) {
+      msg.style.display = 'block'; msg.style.color = '#c0392b';
+      msg.textContent = 'Please fill in your email and at least one part number.';
+      return false;
+    }
+    return true;
+  }
+
+  function showOk() {
+    msg.style.display = 'block'; msg.style.color = '#1b7d46';
+    msg.textContent = 'Your email app should have opened with everything filled in — just press SEND. '
+      + 'If nothing opened, email us directly at ' + SALES + ' (or use "Copy details instead" and paste into webmail).';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = composeBody();
+    if (!validate(c)) return;
+    window.location.href = 'mailto:' + SALES
+      + '?subject=' + encodeURIComponent('Parts sourcing request')
+      + '&body=' + encodeURIComponent(c.text);
+    showOk();
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    var c = composeBody();
+    if (!validate(c)) return;
+    var text = 'To: ' + SALES + '\r\nSubject: Parts sourcing request\r\n\r\n' + c.text;
+    function done() {
+      msg.style.display = 'block'; msg.style.color = '#1b7d46';
+      msg.textContent = 'Details copied — open your webmail, write to ' + SALES
+        + ' with subject "Parts sourcing request" and paste.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (err) { prompt('Copy this and email it to ' + SALES + ':', text); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // keep the direct link's subject in sync (no state to maintain)
+  document.getElementById('mailto-direct').href =
+    'mailto:' + SALES + '?subject=' + encodeURIComponent('Parts sourcing request');
+})();
+</script>
+</body>
+</html>
