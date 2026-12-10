@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout · AeroEdge Parts Sourcing</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background:#f5f7f9; margin:0; padding:24px 12px; }
+  .card { max-width:640px; margin:0 auto; background:#ffffff; padding:28px 26px 24px; border:1px solid #e3e8ec; border-radius:8px; }
+  h1 { font-size:20px; margin:0 0 6px; color:#0a3d62; }
+  .sub { font-size:14px; color:#555; margin:0 0 18px; }
+  .box  { border:1px solid #d9e2ea; border-radius:6px; padding:16px 18px; margin-bottom:18px; background:#f9fbfc; }
+  .kv   { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; font-size:15px; }
+  .kv .k { color:#555; }
+  .kv .v { font-weight:700; font-variant-numeric:tabular-nums; }
+  .kv .v.big { font-size:24px; color:#0a3d62; }
+  .warn { font-size:14px; color:#c0392b; font-weight:600; margin:10px 0 0; }
+  .btnrow { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 0; }
+  .btn { display:inline-block; text-decoration:none; text-align:center; color:#ffffff;
+         padding:13px 28px; font-size:16px; font-weight:700; border-radius:4px; cursor:pointer; }
+  .btn-paypal  { background:#ffc439; color:#003087; }
+  .btn-wise    { background:#9fe870; color:#163300; }
+  .btn-disabled{ background:#e4e8eb !important; color:#8a959e !important; cursor:not-allowed; }
+  .btn2 { background:#ffffff; color:#005dbd; border:1px solid #005dbd; padding:12px 20px;
+          font-size:14px; font-weight:600; cursor:pointer; border-radius:4px; }
+  .fine { font-size:13px; color:#666; margin:14px 0 0; line-height:1.5; }
+  .note { font-size:14px; color:#333; margin:12px 0 0; }
+  a { color:#005dbd; }
+  .msg { font-size:14px; font-weight:600; color:#1b7d46; margin:10px 0 0; display:none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Checkout</h1>
+  <p class="sub">Pay the sourcing fee for your inquiry. Two channels below — pick whichever suits your region.</p>
+
+  <div class="box" id="order-box">
+    <div class="kv"><span class="k">Order number</span><span class="v" id="v-order">—</span></div>
+    <div class="kv"><span class="k">Amount due</span><span class="v big" id="v-amt">—</span></div>
+    <div class="kv"><span class="k">Billed for</span><span class="v" style="font-weight:400" id="v-note">part numbers with results (no result = never billed)</span></div>
+    <div class="btnrow" style="margin-top:10px">
+      <button type="button" class="btn2" id="copy-order">Copy order number</button>
+    </div>
+    <p class="msg" id="copy-msg">Order number copied — paste it into the payment note.</p>
+    <p class="warn" id="param-warn" style="display:none">This link is missing its order details.
+    Please use the exact payment link from your quote email, or write to
+    <a href="mailto:SALE@AEROEDGEGLOBAL.COM">SALE@AEROEDGEGLOBAL.COM</a>.</p>
+  </div>
+
+  <div class="box">
+    <p class="note" style="margin-top:0"><strong>1 · PayPal</strong> — amount pre-filled, confirm and done.</p>
+    <div class="btnrow">
+      <a class="btn btn-paypal" id="pp-btn" href="#" rel="noopener">Pay with PayPal</a>
+    </div>
+    <p class="warn" id="pp-warn" style="display:none">PayPal is being set up — please use Wise below, or email us and we will send an invoice.</p>
+  </div>
+
+  <div class="box">
+    <p class="note" style="margin-top:0"><strong>2 · Wise</strong> — enter the amount yourself. Tip for US customers: Wise has no transfer fee.</p>
+    <div class="btnrow">
+      <a class="btn btn-wise" href="https://wise.com/pay/me/haidej2" target="_blank" rel="noopener">Pay with Wise</a>
+    </div>
+  </div>
+
+  <p class="note"><strong>Important:</strong> put your <strong>order number in the payment note/reference</strong> —
+  that is how we match your payment and release the full sheet.</p>
+
+  <p class="fine">After we confirm your payment, the full sheet is released to your email: every supplier,
+  full prices and their contact details — you then deal with the supplier directly. Release is manual,
+  normally within a few hours during business time.
+  $1 per part number is net of tax; processing fees are never added as a separate line.</p>
+  <p class="fine">AeroEdge provides sourcing information only. It is not a purchase guarantee and does not
+  verify airworthiness, certification or traceability.</p>
+</div>
+
+<script>
+(function () {
+  // ===== CONFIG =====
+  // PayPal.Me 用户名（老板创建后填这里，一处生效；不能猜——猜错=钱进错账户）
+  var PAYPAL_ME = '';            // e.g. 'YourPayPalName' → paypal.me/YourPayPalName/3.70USD
+  // ==================
+
+  function qs(name) {
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  }
+
+  var order = qs('o').trim();
+  var amtRaw = qs('amt').trim();
+  var amtOk = /^\d+(\.\d{1,2})?$/.test(amtRaw);
+  var amt = amtOk ? amtRaw : '';
+
+  var orderOk = /^[A-Za-z0-9\-]{6,40}$/.test(order);
+  var warn = document.getElementById('param-warn');
+  if (!orderOk || !amtOk) warn.style.display = 'block';
+
+  document.getElementById('v-order').textContent = orderOk ? order : '—';
+  document.getElementById('v-amt').textContent = amtOk ? ('US$ ' + amt) : '—';
+
+  var pp = document.getElementById('pp-btn');
+  if (PAYPAL_ME && orderOk && amtOk) {
+    pp.href = 'https://paypal.me/' + encodeURIComponent(PAYPAL_ME) + '/' + amt + 'USD';
+    pp.target = '_blank';
+  } else {
+    pp.className += ' btn-disabled';
+    pp.removeAttribute('href');
+    pp.title = 'PayPal channel is being set up';
+    document.getElementById('pp-warn').style.display = 'block';
+  }
+
+  var btn = document.getElementById('copy-order');
+  var cmsg = document.getElementById('copy-msg');
+  btn.addEventListener('click', function () {
+    if (!orderOk) return;
+    var done = function () { cmsg.style.display = 'block'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(order).then(done, function () { fb(); });
+    } else { fb(); }
+    function fb() {
+      var ta = document.createElement('textarea');
+      ta.value = order; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
